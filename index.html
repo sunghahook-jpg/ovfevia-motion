@@ -48,12 +48,12 @@ footer{text-align:center;color:#69758c;font-size:11px;padding:14px}
 </section>
 </div>
 <section class="card">
-<h2>03 · Kontrol gerakan kamera</h2>
+<h2>03 · Kontrol kamera & ekspresi</h2>
 <div class="grid">
 <div><label class="field" for="movement">Gerakan kamera</label><select id="movement"><option>Static / diam</option><option>Slow Zoom In</option><option>Slow Zoom Out</option><option>Pan Left</option><option>Pan Right</option><option>Tilt Up</option><option>Tilt Down</option><option>Orbit / melingkar</option><option>Tracking / mengikuti subjek</option></select></div>
 <div><label class="field" for="format">Rasio video</label><select id="format"><option>9:16 · TikTok / Reels</option><option>16:9 · YouTube</option><option>1:1 · Square</option></select></div>
 </div>
-<div class="rangehead"><label for="intensity">Intensitas gerakan</label><output id="intensityOut">50%</output></div><input id="intensity" type="range" min="0" max="100" value="50">
+<div class="grid"><div><label class="field" for="expression">Ekspresi</label><select id="expression"><option>Natural / tenang</option><option>Senyum lembut</option><option>Serius sinematik</option><option>Terkejut</option><option>Berbicara ke kamera</option></select></div><div><label class="field" for="engine">Mesin AI gratis prioritas</label><select id="engine"><option>TAAFT Video Generator</option><option>Gemini / Flow</option><option>Kling Motion Control</option></select></div></div><div class="rangehead"><label for="lock">Character Lock</label><output id="lockOut">90%</output></div><input id="lock" type="range" min="0" max="100" value="90"><div class="rangehead"><label for="intensity">Intensitas gerakan</label><output id="intensityOut">50%</output></div><input id="intensity" type="range" min="0" max="100" value="50">
 <div class="rangehead"><label for="speed">Kecepatan gerakan</label><output id="speedOut">50%</output></div><input id="speed" type="range" min="0" max="100" value="50">
 <div class="rangehead"><label for="duration">Durasi target</label><output id="durationOut">8 detik</output></div><input id="duration" type="range" min="3" max="20" value="8">
 </section>
@@ -69,7 +69,7 @@ footer{text-align:center;color:#69758c;font-size:11px;padding:14px}
 <p class="muted">Catatan: versi awal ini adalah workspace PWA untuk menyiapkan kontrol dan prompt. Render AI / motion transfer sungguhan memerlukan integrasi model atau API video eksternal.</p>
 </section>
 </main>
-<footer>OVFEVIA MOTION CONTROL · PRIVATE BUILD 1.0</footer>
+<footer>OVFEVIA MOTION CONTROL · PRIVATE BUILD 2.0 STUDIO</footer>
 <script>
 const $=id=>document.getElementById(id);
 function preview(inputId, previewId, isVideo=false){
@@ -81,14 +81,14 @@ function preview(inputId, previewId, isVideo=false){
   });
 }
 preview('character','characterPreview');preview('motion','motionPreview',true);
-[['intensity','intensityOut',v=>v+'%'],['speed','speedOut',v=>v+'%'],['duration','durationOut',v=>v+' detik']].forEach(([id,out,fmt])=>{
+[['lock','lockOut',v=>v+'%'],['intensity','intensityOut',v=>v+'%'],['speed','speedOut',v=>v+'%'],['duration','durationOut',v=>v+' detik']].forEach(([id,out,fmt])=>{
   $(id).addEventListener('input',()=>$(out).textContent=fmt($(id).value));
 });
 let currentPrompt='';
 $('buildPrompt').onclick=()=>{
  const char=$('character').files[0], vid=$('motion').files[0];
  if(!char||!vid){$('result').className='status warning';$('result').textContent='Pilih foto karakter dan video referensi terlebih dahulu.';return;}
- currentPrompt=`Gunakan foto karakter yang diunggah sebagai identitas visual utama. Transfer gerakan tubuh dari video referensi ke karakter dengan gerakan natural dan anatomi realistis. Pertahankan wajah, bentuk rambut atau hijab, pakaian, warna, dan detail karakter secara konsisten. Kamera: ${$('movement').value}. Intensitas gerakan: ${$('intensity').value}%. Kecepatan: ${$('speed').value}%. Durasi: ${$('duration').value} detik. Format: ${$('format').value}. Resolusi target: ${$('resolution').value}. Prioritas: ${$('identity').value}. Hindari perubahan wajah, distorsi tangan, jari berlebih, flicker, perubahan pakaian, dan gerakan patah-patah. Hasil sinematik realistis, stabil, dan halus.`;
+ currentPrompt=`Gunakan foto karakter yang diunggah sebagai identitas visual utama. Transfer gerakan tubuh dari video referensi ke karakter dengan gerakan natural dan anatomi realistis. Pertahankan wajah, bentuk rambut atau hijab, pakaian, warna, dan detail karakter secara konsisten. Kamera: ${$('movement').value}. Ekspresi: ${$('expression').value}. Character Lock: ${$('lock').value}% wajah, rambut/hijab, pakaian dan detail tidak berubah. Mesin tujuan: ${$('engine').value}. Intensitas gerakan: ${$('intensity').value}%. Kecepatan: ${$('speed').value}%. Durasi: ${$('duration').value} detik. Format: ${$('format').value}. Resolusi target: ${$('resolution').value}. Prioritas: ${$('identity').value}. Hindari perubahan wajah, distorsi tangan, jari berlebih, flicker, perubahan pakaian, dan gerakan patah-patah. Hasil sinematik realistis, stabil, dan halus.`;
  $('result').className='status';$('result').textContent=currentPrompt;
 };
 $('copy').onclick=async()=>{if(!currentPrompt){$('result').textContent='Buat prompt terlebih dahulu.';return;}try{await navigator.clipboard.writeText(currentPrompt);$('result').textContent='Prompt berhasil disalin. Tempelkan ke generator AI video yang kamu gunakan.';}catch(e){$('result').textContent=currentPrompt;}};
