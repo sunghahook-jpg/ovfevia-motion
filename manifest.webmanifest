@@ -1,0 +1,10 @@
+{
+  "name": "OVFEVIA Motion Control",
+  "short_name": "OVFEVIA Motion",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0e16",
+  "theme_color": "#10131d",
+  "description": "Workspace motion pribadi OVFEVIA"
+}
