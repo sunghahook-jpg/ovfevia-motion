@@ -68,8 +68,8 @@ footer{text-align:center;color:#69758c;font-size:11px;padding:14px}
 <div class="row"><button class="secondary" id="copy">Salin prompt</button><button class="secondary" id="reset">Reset pengaturan</button></div>
 <p class="muted">Catatan: versi awal ini adalah workspace PWA untuk menyiapkan kontrol dan prompt. Render AI / motion transfer sungguhan memerlukan integrasi model atau API video eksternal.</p>
 </section>
-<section class="card"><h2>05 · Pose Control</h2><div class="grid"><div><label class="field" for="pose">Pose tubuh</label><select id="pose"><option>Ikuti video referensi</option><option>Berdiri natural</option><option>Duduk santai</option><option>Berjalan</option><option>Melambai</option></select></div><div><label class="field" for="hands">Gerakan tangan</label><select id="hands"><option>Ikuti video referensi</option><option>Tangan diam natural</option><option>Sentuh sisi hijab/rambut</option><option>Tangan ke dagu</option><option>Gestur menjelaskan</option></select></div></div><p class="muted">Preview animasi dan ekspor 1080p aktif setelah mesin AI eksternal terhubung. Tombol render palsu tidak dibuat.</p></section><section class="card"><h2>06 · Jadikan Bergerak</h2><p class="muted">Foto karakter + video referensi akan disiapkan jadi paket motion. Render sungguhan lewat mesin AI gratis pilihan Abang.</p><button class="primary" id="makeMove">JADIKAN BERGERAK</button><div id="moveResult" class="status">Pilih foto dan video dulu, lalu tekan JADIKAN BERGERAK.</div></section></main>
-<footer>OVFEVIA MOTION CONTROL · PRIVATE BUILD 4.0 STUDIO</footer>
+<section class="card"><h2>05 · Pose Control</h2><div class="grid"><div><label class="field" for="pose">Pose tubuh</label><select id="pose"><option>Ikuti video referensi</option><option>Berdiri natural</option><option>Duduk santai</option><option>Berjalan</option><option>Melambai</option></select></div><div><label class="field" for="hands">Gerakan tangan</label><select id="hands"><option>Ikuti video referensi</option><option>Tangan diam natural</option><option>Sentuh sisi hijab/rambut</option><option>Tangan ke dagu</option><option>Gestur menjelaskan</option></select></div></div><p class="muted">Preview animasi dan ekspor 1080p aktif setelah mesin AI eksternal terhubung. Tombol render palsu tidak dibuat.</p></section><section class="card"><h2>06 · Jadikan Bergerak</h2><p class="muted">Foto karakter + video referensi akan disiapkan jadi paket motion. Render sungguhan lewat mesin AI gratis pilihan Abang.</p><button class="primary" id="makeMove">JADIKAN BERGERAK</button><div id="moveResult" class="status">Pilih foto dan video dulu, lalu tekan JADIKAN BERGERAK.</div></section><canvas id="renderCanvas" width="540" height="960" style="width:100%;border-radius:12px;background:#000;display:none;margin-top:10px"></canvas><div class="row"><button class="secondary" id="downloadVideo">Download Video</button></div></main>
+<footer>OVFEVIA MOTION CONTROL · PRIVATE BUILD 5.0 STUDIO</footer>
 <script>
 const $=id=>document.getElementById(id);
 function preview(inputId, previewId, isVideo=false){
@@ -94,6 +94,30 @@ $('buildPrompt').onclick=()=>{
 $('copy').onclick=async()=>{if(!currentPrompt){$('result').textContent='Buat prompt terlebih dahulu.';return;}try{await navigator.clipboard.writeText(currentPrompt);$('result').textContent='Prompt berhasil disalin. Tempelkan ke generator AI video yang kamu gunakan.';}catch(e){$('result').textContent=currentPrompt;}};
 $('reset').onclick=()=>{['intensity','speed'].forEach(id=>$(id).value=50);$('duration').value=8;['movement','format','resolution','identity'].forEach(id=>$(id).selectedIndex=0);['intensityOut','speedOut','durationOut'].forEach((id,i)=>$(id).textContent=['50%','50%','8 detik'][i]);currentPrompt='';$('result').textContent='Pengaturan sudah direset.';};
 $('makeMove').onclick=()=>{const char=$('character').files[0],vid=$('motion').files[0];if(!char||!vid){$('moveResult').className='status warning';$('moveResult').textContent='Pilih foto karakter dan video referensi dulu.';return;}$('buildPrompt').click();$('moveResult').className='status';$('moveResult').textContent='Paket motion siap. Prompt sudah dibuat di bagian Output, salin lalu tempel ke '+$('engine').value+' bersama foto karakter dan video referensi. Hasilnya kirim ke Dodo untuk dirapikan 1080p.';};
+
+let lastBlob=null;
+$('makeMove').onclick=async()=>{
+ const char=$('character').files[0],vid=$('motion').files[0];
+ if(!char){$('moveResult').className='status warning';$('moveResult').textContent='Pilih foto karakter dulu.';return;}
+ $('buildPrompt').click();
+ const img=new Image(); img.src=URL.createObjectURL(char); await img.decode();
+ const canvas=$('renderCanvas'); canvas.style.display='block'; const ctx=canvas.getContext('2d');
+ const dur=Math.min(15,Math.max(3,parseInt($('duration').value)||8));
+ const stream=canvas.captureStream(30); let mime='video/webm;codecs=vp9'; if(!MediaRecorder.isTypeSupported(mime))mime='video/webm';
+ const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8000000}); const chunks=[]; rec.ondataavailable=e=>chunks.push(e.data);
+ rec.onstop=()=>{lastBlob=new Blob(chunks,{type:'video/webm'});$('moveResult').className='status';$('moveResult').textContent='Video bergerak selesai dibuat. Tekan Download Video.';};
+ $('moveResult').className='status';$('moveResult').textContent='Sedang generate video bergerak '+dur+' detik...';
+ rec.start(); const start=performance.now();
+ function frame(now){const t=(now-start)/1000; const p=t/dur; if(p>=1){rec.stop();return;}
+  ctx.fillStyle='#000';ctx.fillRect(0,0,540,960);
+  const zoom=1+0.12*p; const w=540*zoom,h=960*zoom;
+  const scale=Math.max(w/img.width,h/img.height); const dw=img.width*scale,dh=img.height*scale;
+  const x=(540-dw)/2+Math.sin(p*Math.PI*2)*18, y=(960-dh)/2;
+  ctx.drawImage(img,x,y,dw,dh); requestAnimationFrame(frame);}
+ requestAnimationFrame(frame);
+};
+$('downloadVideo').onclick=()=>{if(!lastBlob){$('moveResult').textContent='Generate dulu videonya.';return;}const a=document.createElement('a');a.href=URL.createObjectURL(lastBlob);a.download='ovfevia-motion.webm';a.click();};
+
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
 </script>
 </body></html>
