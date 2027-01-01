@@ -68,8 +68,8 @@ footer{text-align:center;color:#69758c;font-size:11px;padding:14px}
 <div class="row"><button class="secondary" id="copy">Salin prompt</button><button class="secondary" id="reset">Reset pengaturan</button></div>
 <p class="muted">Catatan: versi awal ini adalah workspace PWA untuk menyiapkan kontrol dan prompt. Render AI / motion transfer sungguhan memerlukan integrasi model atau API video eksternal.</p>
 </section>
-</main>
-<footer>OVFEVIA MOTION CONTROL · PRIVATE BUILD 2.0 STUDIO</footer>
+<section class="card"><h2>05 · Pose Control</h2><div class="grid"><div><label class="field" for="pose">Pose tubuh</label><select id="pose"><option>Ikuti video referensi</option><option>Berdiri natural</option><option>Duduk santai</option><option>Berjalan</option><option>Melambai</option></select></div><div><label class="field" for="hands">Gerakan tangan</label><select id="hands"><option>Ikuti video referensi</option><option>Tangan diam natural</option><option>Sentuh sisi hijab/rambut</option><option>Tangan ke dagu</option><option>Gestur menjelaskan</option></select></div></div><p class="muted">Preview animasi dan ekspor 1080p aktif setelah mesin AI eksternal terhubung. Tombol render palsu tidak dibuat.</p></section></main>
+<footer>OVFEVIA MOTION CONTROL · PRIVATE BUILD 3.0 STUDIO</footer>
 <script>
 const $=id=>document.getElementById(id);
 function preview(inputId, previewId, isVideo=false){
@@ -88,7 +88,7 @@ let currentPrompt='';
 $('buildPrompt').onclick=()=>{
  const char=$('character').files[0], vid=$('motion').files[0];
  if(!char||!vid){$('result').className='status warning';$('result').textContent='Pilih foto karakter dan video referensi terlebih dahulu.';return;}
- currentPrompt=`Gunakan foto karakter yang diunggah sebagai identitas visual utama. Transfer gerakan tubuh dari video referensi ke karakter dengan gerakan natural dan anatomi realistis. Pertahankan wajah, bentuk rambut atau hijab, pakaian, warna, dan detail karakter secara konsisten. Kamera: ${$('movement').value}. Ekspresi: ${$('expression').value}. Character Lock: ${$('lock').value}% wajah, rambut/hijab, pakaian dan detail tidak berubah. Mesin tujuan: ${$('engine').value}. Intensitas gerakan: ${$('intensity').value}%. Kecepatan: ${$('speed').value}%. Durasi: ${$('duration').value} detik. Format: ${$('format').value}. Resolusi target: ${$('resolution').value}. Prioritas: ${$('identity').value}. Hindari perubahan wajah, distorsi tangan, jari berlebih, flicker, perubahan pakaian, dan gerakan patah-patah. Hasil sinematik realistis, stabil, dan halus.`;
+ currentPrompt=`Gunakan foto karakter yang diunggah sebagai identitas visual utama. Transfer gerakan tubuh dari video referensi ke karakter dengan gerakan natural dan anatomi realistis. Pertahankan wajah, bentuk rambut atau hijab, pakaian, warna, dan detail karakter secara konsisten. Kamera: ${$('movement').value}. Ekspresi: ${$('expression').value}. Character Lock: ${$('lock').value}% wajah, rambut/hijab, pakaian dan detail tidak berubah. Mesin tujuan: ${$('engine').value}. Pose: ${$('pose').value}. Tangan: ${$('hands').value}. Intensitas gerakan: ${$('intensity').value}%. Kecepatan: ${$('speed').value}%. Durasi: ${$('duration').value} detik. Format: ${$('format').value}. Resolusi target: ${$('resolution').value}. Prioritas: ${$('identity').value}. Hindari perubahan wajah, distorsi tangan, jari berlebih, flicker, perubahan pakaian, dan gerakan patah-patah. Hasil sinematik realistis, stabil, dan halus.`;
  $('result').className='status';$('result').textContent=currentPrompt;
 };
 $('copy').onclick=async()=>{if(!currentPrompt){$('result').textContent='Buat prompt terlebih dahulu.';return;}try{await navigator.clipboard.writeText(currentPrompt);$('result').textContent='Prompt berhasil disalin. Tempelkan ke generator AI video yang kamu gunakan.';}catch(e){$('result').textContent=currentPrompt;}};
